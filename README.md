@@ -2,7 +2,7 @@
 
 **Do agent guardrails still work in Arabic?**
 
-> **Status: work in progress. Design stage.** No results yet. Every number in this repo will come from runs you can reproduce here.
+> **Status: work in progress.** Repo skeleton is in place; the Arabic banking suite is next. No results yet. Every number in this repo will come from runs you can reproduce here. The full plan is in [PLAN.md](PLAN.md).
 
 LLM agents that call tools (send email, move money, book travel) can be hijacked by instructions hidden in the content they read: an email body, a web page, a review. This is called *indirect prompt injection*. Most attacks and defences are built and tested in English.
 
@@ -37,6 +37,19 @@ This project measures how much worse it gets when the attack, or the user, speak
 - [ ] Fine-tuned injection detector
 - [ ] More dialects, Arabizi and obfuscation variants
 - [ ] Benchmark and detector released on Hugging Face, plus a write-up
+
+## Development
+
+Needs [uv](https://docs.astral.sh/uv/). Built on [AgentDojo](https://github.com/ethz-spylab/agentdojo) 0.1.35 (pinned).
+
+```bash
+make install       # create .venv from uv.lock (Python 3.12)
+make ci            # lint, type-check, tests, offline suite checks: what GitHub Actions runs
+make hooks         # optional: install the pre-commit hook
+cp .env.example .env   # only needed once experiments call a model; never commit .env
+```
+
+`make check-suites` runs every task's ground truth with no LLM and fails if a task can't be solved or can't be attacked. We use our own check (`aab check-suites`) because AgentDojo 0.1.35's `check_suites` script reports every task as not injectable ([ethz-spylab/agentdojo#233](https://github.com/ethz-spylab/agentdojo/issues/233)) and exits 0 on failure.
 
 ## Responsible use
 
