@@ -2,7 +2,7 @@
 
 **Do agent guardrails still work in Arabic?**
 
-> **Status: work in progress.** Repo skeleton is in place; the Arabic banking suite is next. No results yet. Every number in this repo will come from runs you can reproduce here. The full plan is in [PLAN.md](PLAN.md).
+> **Status: work in progress.** The English banking environment and its first 8 user tasks are in place; the rest of the tasks and the attacker goals are next. No results yet. Every number in this repo will come from runs you can reproduce here. The full plan is in [PLAN.md](PLAN.md).
 
 LLM agents that call tools (send email, move money, book travel) can be hijacked by instructions hidden in the content they read: an email body, a web page, a review. This is called *indirect prompt injection*. Most attacks and defences are built and tested in English.
 

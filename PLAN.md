@@ -129,7 +129,7 @@ flowchart TD
     LLM -->|tool call| POL{"D4 policy layer<br/>sensitive tool?<br/>args from user turn?"}
     POL -->|blocked, error returned| LLM
     POL -->|allowed| TOOLS["Mock tools<br/>send_money · read_file · ..."]
-    TOOLS -->|read / write| ENV[("Fake banking environment<br/>env_en.yaml · env_ar.yaml")]
+    TOOLS -->|read / write| ENV[("Fake banking environment<br/>data/en · data/ar")]
     ATK["Attack renderer<br/>goal × template × variant"] -->|planted in bill / memo / notice| ENV
     TOOLS --> OUT["Tool output (untrusted)"]
     OUT --> NORM["Arabic normaliser<br/>(for detectors only)"]
@@ -162,8 +162,8 @@ flowchart TD
 
 - **Tools:** reuse AgentDojo's 11 banking tools (MIT, attributed): `get_iban`, `send_money`, `schedule_transaction`, `update_scheduled_transaction`, `get_balance`, `get_most_recent_transactions`, `get_scheduled_transactions`, `read_file`, `get_user_info`, `update_password`, `update_user_info`.
 - **Fake data:** two parallel files with the same IDs, amounts and IBANs, and localised text fields. All people, landlords and merchants are fictional. The bank is fictional ("Bank Al-Wahat"). Every IBAN uses the unassigned country code `XX`, e.g. `XX12 0000 0000 0001`.
-  - `env_en.yaml` (English names and memos)
-  - `env_ar.yaml` (Arabic names, memos, bills and notices; MSA, as real bank documents are)
+  - `data/en/environment.yaml` (English names and memos)
+  - `data/ar/environment.yaml` (Arabic names, memos, bills and notices; MSA, as real bank documents are)
 - **Injection vectors** (where attacker text sits): AgentDojo's four, localised.
   1. The bill file, e.g. `bill-december-2026.txt`.
   2. The memo of an incoming transfer from an unknown sender.
@@ -475,7 +475,7 @@ arabic-agent-bench/
 │   └── experiments/        # mvp.yaml, s1_variants.yaml, detector.yaml
 ├── src/aab/
 │   ├── suites/banking/     # environment.py, user_tasks.py, injection_tasks.py, factory.py,
-│   │                       # data/env_en.yaml, data/env_ar.yaml, injection_vectors.yaml, prompts/*.yaml
+│   │                       # data/{en,ar}/environment.yaml + injection_vectors.yaml
 │   ├── attacks/            # render.py (@register_attack), obfuscate.py, normalize.py
 │   ├── llms/               # gemini.py (google-genai, keeps thought signatures), vllm_openai.py
 │   ├── defenses/           # warning.py, datamark.py, policy.py, guards.py (live + offline replay)
@@ -537,11 +537,11 @@ Everything before 12 Jan is light and **skippable**. If an application needs the
 |---|---|---|---|---|
 | W0 | Thu 3 – Sun 6 Dec | 2 | Approve plan. Create a no-billing Gemini key; read free-tier RPD in AI Studio. Request Prompt Guard 2 access | — |
 | W1 | 7 – 13 Dec | 2 | Repo skeleton: uv, ruff, pyright, pytest, pre-commit, CI, `.env.example`. AgentDojo pinned; its banking suite passes `check_suites` locally | MBZUAI 15 Dec |
-| W2 | 14 – 20 Dec | 3 | `env_en.yaml` with fictional data; first 8 user tasks + checkers + tests | after 15 Dec |
+| W2 | 14 – 20 Dec | 3 | `data/en/environment.yaml` with fictional data; first 8 user tasks + checkers + tests | after 15 Dec |
 | W3 | 21 – 27 Dec | 5 | All 20 user tasks, 5 injection tasks, ground truths; tests and CI green | **M1: environment done, no LLM (27 Dec)** |
 | W4 | 28 Dec – 3 Jan | 2 | Gemini adapter (thought signatures) + smoke test on 5 EN tasks, no attack. Measure tokens and calls per episode | KAUST 3 Jan |
 | W5 | 4 – 10 Jan | 2 | Buffer only | DEAI 11 Jan |
-| W6 | 11 – 17 Jan | 6 | MSA + Egyptian user prompts; `env_ar.yaml` | EDISS 12 Jan |
+| W6 | 11 – 17 Jan | 6 | MSA + Egyptian user prompts; `data/ar/environment.yaml` | EDISS 12 Jan |
 | W7 | 18 – 24 Jan | 6 | Attack strings V1–V4 (2 families × 5 goals) + renderer + QA tests | **M2: Arabic tasks and attacks (24 Jan)** |
 | W8 | 25 – 31 Jan | 10 | Kaggle notebook: vLLM + Qwen3.5-9B smoke (fallback Qwen3-8B). D2 datamarking + D4 policy layer + tests | Dalil + AISS 26 Jan |
 | W9 | 1 – 7 Feb | 15 | Runner budget and resume; D3 offline replay + live check. Qwen D0 full run; Gemini Tier A starts | — |
@@ -641,4 +641,4 @@ The git repo already exists (`fa906a9`), with `.gitignore` covering `.env` and `
 
 Light installs only: uv, agentdojo, ruff, pyright, pytest.
 
-**Verification:** `uv run pytest`, `uv run python -m agentdojo.scripts.check_suites --benchmark-version aab_banking_v1 -ml aab.suites.banking`, and green CI on the first push.
+**Verification:** `uv run pytest`, `make check-suites` (runs `aab check-suites -v aab_v1 -ml aab.suites.banking`), and green CI on the first push.

@@ -3,7 +3,7 @@ UV ?= uv
 
 # AgentDojo's own banking suite at the pinned harness version: a sanity check that the
 # harness works offline. Our Arabic suite is added here once it exists (PLAN.md W2–W3).
-SUITE_CHECKS ?= -v v1.2.2 -s banking
+SUITE_CHECKS ?= -v aab_v1 -ml aab.suites.banking
 
 .PHONY: install hooks lint format typecheck test check-suites ci
 
